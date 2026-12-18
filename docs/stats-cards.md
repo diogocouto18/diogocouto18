@@ -45,3 +45,20 @@ Re-check the token settings during the quarterly review.
 2. Update `PAT_1` in the Vercel project settings and redeploy.
 3. Update `.github/pat-expiry`, then run the workflow manually
    (Actions > Stats cards > Run workflow) to confirm it is green.
+
+## Staying enabled
+
+GitHub disables scheduled workflows after **60 days without activity in the repository**
+(commits, not workflow runs), and emails the owner a few days before. This repository can
+go months without a commit, so `stats-cards.yml` has a second job, `keepalive`, that
+re-enables both scheduled workflows (`stats-cards.yml` and `review-reminder.yml`) through
+the API every Monday, using only the built-in `GITHUB_TOKEN` (`actions: write`), and fails
+if either is not `active` afterwards.
+
+If a workflow was disabled anyway (for example after a long GitHub outage), re-enable it in
+Actions > the workflow > "Enable workflow", or:
+
+```bash
+gh workflow enable stats-cards.yml -R diogocouto18/diogocouto18
+gh workflow enable review-reminder.yml -R diogocouto18/diogocouto18
+```
